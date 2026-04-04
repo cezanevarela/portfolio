@@ -414,9 +414,69 @@
         </section>
     </main>
 
-    <!-- Script para renderizar os ícones Lucide -->
+    <!-- Script para ícones e dados dinâmicos -->
     <script>
         lucide.createIcons();
+
+        // Carrega dados dinâmicos do JSON Server
+        async function carregarDashboard() {
+            try {
+                const [statsRes, clientesRes] = await Promise.all([
+                    fetch('http://localhost:3000/stats'),
+                    fetch('http://localhost:3000/clientes')
+                ]);
+                const stats = await statsRes.json();
+                const clientes = await clientesRes.json();
+
+                // Atualiza stats cards (índices 0-3)
+                const cardsP = document.querySelectorAll('.stats-grid .card p');
+                cardsP[0].textContent = stats.total;
+                cardsP[1].textContent = stats.ativos;
+                cardsP[2].textContent = stats.risco;
+                cardsP[3].textContent = `R$ ${stats.mrr.toLocaleString('pt-BR')}`;
+
+                // Atualiza tabela
+                const tbody = document.querySelector('tbody');
+                const healthMap = { 'good': 'health-good', 'warn': 'health-warn', 'risk': 'health-risk' };
+                tbody.innerHTML = clientes.map(c => `
+                    <tr>
+                        <td><strong>${c.nome}</strong><br><small style="color: var(--text-sub);">${c.email}</small></td>
+                        <td>${c.plano}</td>
+                        <td class="health-indicator">
+                            <span class="health-dot ${healthMap[c.health] || 'health-good'}"></span> 
+                            ${c.health === 'good' ? 'Excelente' : c.health === 'warn' ? 'Alerta' : 'Crítico'}
+                        </td>
+                        <td>${c.ultimo_acesso}</td>
+                        <td><span class="status ${c.status}">${c.status === 'active' ? 'Ativo' : 'Inativo'}</span></td>
+                        <td class="actions">
+                            <button class="btn-edit" title="Editar"><i data-lucide="edit-2" style="width: 18px;"></i></button>
+                            <button class="btn-whatsapp" title="WhatsApp" onclick="window.open('https://wa.me/5511999999999?text=Ol%C3%A1%20${encodeURIComponent(document.querySelector('tbody tr').querySelector('td small').textContent)}')"><i data-lucide="message-circle" style="width: 18px;"></i></button>
+                            <button class="btn-view" title="Ver Painel"><i data-lucide="external-link" style="width: 18px;"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                // Re-renderiza ícones nas novas linhas
+                lucide.createIcons();
+
+            } catch(e) {
+                console.log('❌ JSON Server rodando? Execute: npx json-server --watch db.json --port 3000');
+                document.querySelector('tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-sub);">🚀 Inicie o servidor: <code>npx json-server --watch db.json --port 3000</code></td></tr>';
+            }
+        }
+
+        // Busca funcional
+        document.querySelector('.search-box input').addEventListener('input', (e) => {
+            const termo = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const texto = row.textContent.toLowerCase();
+                row.style.display = texto.includes(termo) ? '' : 'none';
+            });
+        });
+
+        // Auto carrega ao abrir
+        window.addEventListener('load', carregarDashboard);
     </script>
 </body>
 </html>

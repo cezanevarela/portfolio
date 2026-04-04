@@ -1,0 +1,46 @@
+{
+  "stats": {
+    "total": 158,
+    "ativos": 142,
+    "risco": 12,
+    "mrr": 12450
+  },
+  "clientes": [
+    {
+      "id": 1,
+      "nome": "Barbearia do João",
+      "email": "joao@email.com",
+      "plano": "Premium",
+      "health": "good",
+      "ultimo_acesso": "Hoje, 14:30",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "nome": "Clínica Estética Zen",
+      "email": "contato@esteticazen.com",
+      "plano": "Essencial",
+      "health": "warn",
+      "ultimo_acesso": "Há 8 dias",
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "nome": "Studio Beauty Hair",
+      "email": "ana.hair@gmail.com",
+      "plano": "Premium",
+      "health": "risk",
+      "ultimo_acesso": "Há 34 dias",
+      "status": "inactive"
+    },
+    {
+      "id": 4,
+      "nome": "Salão Bela Vista",
+      "email": "belavista@salao.com",
+      "plano": "Básico",
+      "health": "good",
+      "ultimo_acesso": "Ontem",
+      "status": "active"
+    }
+  ]
+}
